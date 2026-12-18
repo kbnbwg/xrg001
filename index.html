@@ -1,7 +1,197 @@
-            <option value="Konghucu">Konghucu</option>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIDAWA - Sistem Informasi Data Warga</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com" async defer></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <span class="font-bold text-lg tracking-wide">SIDAWA - Sistem Data Warga</span>
+      <div class="flex items-center space-x-3">
+        <span id="user-badge" class="hidden text-xs bg-blue-900 px-3 py-1 rounded-full"></span>
+        <button id="btn-show-login" onclick="toggleModal('modal-login', true)" class="bg-white text-blue-700 px-4 py-1.5 rounded font-medium text-sm hover:bg-blue-50">
+          Login Pengurus
+        </button>
+        <button id="btn-logout" onclick="handleLogout()" class="hidden bg-red-500 text-white px-4 py-1.5 rounded font-medium text-sm hover:bg-red-600">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- BANNER ROLE -->
+    <div id="role-banner" class="hidden mb-6 p-4 rounded-lg border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <h2 id="banner-title" class="font-bold text-lg"></h2>
+        <p id="banner-desc" class="text-sm opacity-90"></p>
+      </div>
+      <button onclick="openFormWarga('TAMBAH')" class="bg-emerald-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-emerald-700">
+        + Tambah Warga
+      </button>
+    </div>
+
+    <!-- TAB NAVIGASI ADMIN -->
+    <div id="admin-tabs" class="hidden border-b border-slate-200 mb-6 flex space-x-4">
+      <button onclick="switchTab('tab-warga')" id="btn-tab-warga" class="pb-2 border-b-2 border-blue-600 font-semibold text-blue-600 text-sm">
+        Data Warga
+      </button>
+      <button onclick="switchTab('tab-approval')" id="btn-tab-approval" class="pb-2 border-b-2 border-transparent font-medium text-slate-500 hover:text-slate-700 text-sm">
+        Approval & Riwayat Log <span id="badge-pending" class="hidden ml-1 bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+    <!-- SECTION 1: DATA WARGA -->
+    <section id="tab-warga">
+      <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 mb-4 flex flex-col sm:flex-row gap-3">
+        <input type="text" id="search-input" onkeyup="filterData()" placeholder="Cari nama lengkap warga..." class="flex-1 border border-slate-300 rounded px-3 py-2 text-sm">
+        <select id="filter-rt" onchange="filterData()" class="border border-slate-300 rounded px-3 py-2 text-sm bg-white">
+          <option value="">Semua RT</option>
+          <option value="001">RT 001</option>
+          <option value="002">RT 002</option>
+          <option value="003">RT 003</option>
+          <option value="004">RT 004</option>
+          <option value="005">RT 005</option>
+        </select>
+        <button onclick="loadWargaData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded text-sm font-medium">
+          Refresh
+        </button>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase text-xs">
+              <th class="p-3">Nama Lengkap</th>
+              <th class="p-3 admin-only hidden">NIK / NKK</th>
+              <th class="p-3">L/P</th>
+              <th class="p-3">Dusun & RT/RW</th>
+              <th class="p-3">Pekerjaan</th>
+              <th class="p-3">Status Keluarga</th>
+              <th class="p-3 admin-only hidden text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-warga" class="divide-y divide-slate-200">
+            <tr><td colspan="7" class="p-6 text-center text-slate-500">Memuat data warga...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: LOG & APPROVAL -->
+    <section id="tab-approval" class="hidden">
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase text-xs">
+              <th class="p-3">Waktu</th>
+              <th class="p-3">Aksi</th>
+              <th class="p-3">Nama Warga</th>
+              <th class="p-3">Detail Perubahan</th>
+              <th class="p-3">Status</th>
+              <th class="p-3 text-right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-log" class="divide-y divide-slate-200">
+            <tr><td colspan="6" class="p-6 text-center text-slate-500">Memuat log perubahan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LOGIN -->
+  <div id="modal-login" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg">Login Pengurus RT / Super Admin</h3>
+        <button onclick="toggleModal('modal-login', false)" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Email</label>
+          <input type="email" id="login-email" required class="w-full border rounded px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password</label>
+          <input type="password" id="login-password" required class="w-full border rounded px-3 py-2 text-sm">
+        </div>
+        <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-callback="onCaptchaSuccess"></div>
+        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-medium hover:bg-blue-700 text-sm">
+          Masuk ke Sistem
+        </button>
+      </form>
+    </div>
+  </div>
+  <!-- MODAL FORM TAMBAH / EDIT WARGA -->
+  <div id="modal-form" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-lg max-w-3xl w-full p-6 shadow-xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 border-b pb-3">
+        <h3 id="form-title" class="font-bold text-lg">Form Data Warga</h3>
+        <button onclick="toggleModal('modal-form', false)" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="form-warga" onsubmit="handleFormSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <input type="hidden" id="f-id">
+        <input type="hidden" id="f-aksi">
+
+        <div>
+          <label class="block font-medium mb-1">Nama Lengkap *</label>
+          <input type="text" id="f-nama_lengkap" required class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">NIK (16 Digit) *</label>
+          <input type="text" id="f-nik" maxlength="16" minlength="16" required class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Nomor KK (16 Digit) *</label>
+          <input type="text" id="f-nkk" maxlength="16" minlength="16" required class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Jenis Kelamin *</label>
+          <select id="f-jenis_kelamin" required class="w-full border rounded px-3 py-2 bg-white">
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
           </select>
         </div>
         <div>
+          <label class="block font-medium mb-1">Tempat Lahir</label>
+          <input type="text" id="f-tempat_lahir" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Tanggal Lahir</label>
+          <input type="date" id="f-tanggal_lahir" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Dusun</label>
+          <input type="text" id="f-dusun" class="w-full border rounded px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium mb-1">RT (3 Digit) *</label>
+            <input type="text" id="f-rt" placeholder="001" maxlength="3" required class="w-full border rounded px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-medium mb-1">RW (3 Digit) *</label>
+            <input type="text" id="f-rw" placeholder="001" maxlength="3" required class="w-full border rounded px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Agama</label>
+          <select id="f-agama" class="w-full border rounded px-3 py-2 bg-white">
+            <option value="Islam">Islam</option>
+            <option value="Kristen">Kristen</option>
+            <option value="Katolik">Katolik</option>
+            <option value="Hindu">Hindu</option>
+            <option value="Buddha">Buddha</option>
             <option value="Konghucu">Konghucu</option>
           </select>
         </div>
@@ -61,4 +251,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-          

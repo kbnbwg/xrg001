@@ -1,0 +1,64 @@
+            <option value="Konghucu">Konghucu</option>
+          </select>
+        </div>
+        <div>
+            <option value="Konghucu">Konghucu</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Pendidikan Terakhir</label>
+          <input type="text" id="f-pendidikan_terakhir" placeholder="SLTA / S1 / dll" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Jenis Pekerjaan</label>
+          <input type="text" id="f-jenis_pekerjaan" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Status Perkawinan</label>
+          <select id="f-status_perkawinan" class="w-full border rounded px-3 py-2 bg-white">
+            <option value="Belum Kawin">Belum Kawin</option>
+            <option value="Kawin">Kawin</option>
+            <option value="Cerai Hidup">Cerai Hidup</option>
+            <option value="Cerai Mati">Cerai Mati</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Tanggal Perkawinan</label>
+          <input type="date" id="f-tanggal_perkawinan" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Status Hubungan Dalam Keluarga</label>
+          <select id="f-status_hubungan_keluarga" class="w-full border rounded px-3 py-2 bg-white">
+            <option value="Kepala Keluarga">Kepala Keluarga</option>
+            <option value="Istri">Istri</option>
+            <option value="Anak">Anak</option>
+            <option value="Famili Lain">Famili Lain</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Kewarganegaraan</label>
+          <input type="text" id="f-kewarganegaraan" value="WNI" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">No. Paspor / No. KITAP</label>
+          <input type="text" id="f-no_paspor_kitap" value="-" class="w-full border rounded px-3 py-2">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block font-medium mb-1">Nama Orang Tua (Ayah / Ibu)</label>
+          <input type="text" id="f-nama_orang_tua" class="w-full border rounded px-3 py-2">
+        </div>
+
+        <div class="md:col-span-2 flex justify-end gap-2 mt-4 pt-3 border-t">
+          <button type="button" onclick="toggleModal('modal-form', false)" class="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700">
+            Kirim Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+          
